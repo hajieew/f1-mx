@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>harness</title></head><body><script>
+// TEMP test harness (delete): ?team=&map=&intro=1&hash=&wait=ms — loads index.html with error capture
+const q = new URLSearchParams(location.search), KEY = "f1mx.prefs";
+const prefs = JSON.parse(localStorage.getItem(KEY) || "{}");
+if (q.get("team")) prefs.team = q.get("team"); if (q.get("map")) prefs.map = q.get("map");
+prefs.skipIntro = q.get("intro") !== "1"; localStorage.setItem(KEY, JSON.stringify(prefs));
+if (q.get("hash")) history.replaceState(null, "", location.pathname + location.search + "#" + q.get("hash"));
+fetch("index.html").then(r => r.text()).then(t => {
+  const cap = `<script>window.__errs=[];addEventListener("error",e=>__errs.push("ERR "+e.message+" @"+(e.filename||"").split("/").pop()+":"+e.lineno),true);
+  addEventListener("unhandledrejection",e=>__errs.push("REJ "+(e.reason&&e.reason.message||e.reason)));
+  const ce=console.error;console.error=(...a)=>{__errs.push("CE "+a.join(" "));ce.apply(console,a)};
+  const cw=console.warn;console.warn=(...a)=>{__errs.push("CW "+a.join(" "));cw.apply(console,a)};
+  if(${q.get("badge")?1:0}) addEventListener("load",()=>setTimeout(()=>document.querySelectorAll(".tlogo img").forEach(i=>{i.dataset.next="";i.src="data:image/png;base64,AAAA"}),800));
+  setTimeout(()=>{const p=document.createElement("pre");p.id="__err";p.textContent=__errs.join("\\n");document.body.appendChild(p);
+  document.title="ERRS:"+__errs.length+"|"+localStorage.getItem("${KEY}")+"|hash:"+location.hash},${+(q.get("wait")||5000)});<\/script>`;
+  document.open(); document.write(t.replace("<head>", "<head>" + cap)); document.close();
+});
+</script></body></html>

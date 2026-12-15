@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#1b1c22}canvas{display:block}#l{position:fixed;inset:0;display:grid;grid-template-columns:repeat(4,440px);grid-auto-rows:300px;font:13px monospace;color:#fff}#l div{padding:4px}</style></head><body>
+<canvas id="v" width="1760" height="900"></canvas><div id="l"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script>Object.keys(TEAMS).forEach(k=>TEAMS[k].livery&&document.write('<script src="js/livery-'+TEAMS[k].livery+'.js"><\/script>'));</script>
+<script src="js/car3d.js"></script>
+<script>
+window.__e=[];addEventListener("error",e=>__e.push(e.message));const ce=console.error;console.error=(...a)=>{__e.push(a.join(" "));ce(...a)};
+const q=new URLSearchParams(location.search), A={
+ front:[[8,1.3,0],[0,.45,0],34], right:[[.3,1.2,12.5],[.3,.5,0],30], left:[[.3,1.2,-12.5],[.3,.5,0],30], rear:[[-8,1.7,0],[0,.5,0],34],
+ q34:[[6.2,3.4,6.2],[0,.35,0],30], q34l:[[5.5,2.6,-6.5],[0,.35,0],30], r34:[[-6,3,5.5],[0,.4,0],30], top:[[.3,12.5,.01],[.3,0,0],30],
+ podr:[[-.1,.7,4.4],[-.1,.38,.4],30], podl:[[-.1,.7,-4.4],[-.1,.38,-.4],30], nose:[[3.6,1.6,2.2],[1.6,.3,0],30], hero:[[.5,2.3,9.8],[0,.55,0],32]}[q.get("a")||"q34"];
+const cv=document.getElementById("v"),r=Car3D.makeRenderer({canvas:cv});r.setPixelRatio(1);r.setSize(1760,900,false);r.setScissorTest(true);const tm=q.get('tm');if(tm==='lin'){r.toneMapping=THREE.LinearToneMapping;r.toneMappingExposure=1;}if(q.get('e'))r.toneMappingExposure=+q.get('e');else if(tm==='aces1'){r.toneMappingExposure=1;}else if(tm==='none'){r.toneMapping=THREE.NoToneMapping;}
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x2a2c33);
+{const c=document.createElement("canvas");c.width=1024;c.height=512;const g=c.getContext("2d");const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,"#1b1d26");gr.addColorStop(.5,"#8d93a6");gr.addColorStop(.52,"#2a2c35");gr.addColorStop(1,"#08080a");g.fillStyle=gr;g.fillRect(0,0,1024,512);g.fillStyle="#fff";[[100,50],[420,30],[760,60]].forEach(([x,y])=>g.fillRect(x,y,170,55));const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;sc.environment=new THREE.PMREMGenerator(r).fromEquirectangular(t).texture;}
+sc.add(new THREE.HemisphereLight(0xaab4ff,0x111118,.55));const L=new THREE.DirectionalLight(0xffffff,1.7);L.position.set(6,9,5);sc.add(L);
+const keys=Object.keys(TEAMS),cars=keys.map(k=>Car3D.build(TEAMS[k]));
+document.getElementById("l").innerHTML=keys.map(k=>"<div>"+k+"</div>").join("");
+const cam=new THREE.PerspectiveCamera(A[2],440/300,.1,100);cam.position.set(...A[0]);cam.lookAt(...A[1]);
+if(q.get("a")==="hero"){cars.forEach(c=>c.rotation.y=-.65);}
+let n=0;(function f(){n++;cars.forEach((c,i)=>{sc.add(c);const x=(i%4)*440,y=900-300-Math.floor(i/4)*300;r.setViewport(x,y,440,300);r.setScissor(x,y,440,300);r.render(sc,cam);sc.remove(c);});if(n<60)requestAnimationFrame(f);else document.title="ERR:"+__e.length+" "+__e.join("|");})();
+</script></body></html>

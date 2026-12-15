@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><body><pre id="o"></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script><script src="js/car3d.js"></script>
+<script>
+Car3D.build(TEAMS.mercedes); let out="";
+Car3D.dbgParts.filter(p=>p.kind==="pod").forEach((p,n)=>{const {nU,nV}=p.L,row=nV+1,i=nU/2|0;out+="POD "+n+"\n";
+ for(let j=0;j<=nV;j++){const v=i*row+j;out+=j+" y="+p.pos[v*3+1].toFixed(3)+" z="+p.pos[v*3+2].toFixed(3)+" U="+p.uv[v*2].toFixed(3)+"\n";}});
+document.getElementById("o").textContent=out;
+</script></body></html>

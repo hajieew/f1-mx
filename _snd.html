@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><title>snd harness</title></head><body><script>
+// TEMP test harness (delete): loads index.html with an output meter on the AudioContext + an event log. ?intro=1 shows the landing.
+const q = new URLSearchParams(location.search), KEY = "f1mx.prefs";
+const prefs = q.get("keep") ? JSON.parse(localStorage.getItem(KEY) || "{}") : {};
+prefs.skipIntro = q.get("intro") !== "1"; prefs.team = q.get("team") || prefs.team || "ferrari"; prefs.map = q.get("map") || "studio";
+localStorage.setItem(KEY, JSON.stringify(prefs));
+fetch("index.html").then(r => r.text()).then(t => {
+  const cap = `<script>
+  window.__log = []; window.__meter = [];
+  const L = (k, v) => __log.push({k, v, t: window.__ac ? +__ac.currentTime.toFixed(3) : null, w: Math.round(performance.now())});
+  window.__L = L;
+  addEventListener("error", e => L("ERR", (e.message || (e.target && (e.target.src || e.target.href)) || "?") + " @" + (e.filename || "").split("/").pop() + ":" + e.lineno), true);
+  addEventListener("unhandledrejection", e => L("REJ", String(e.reason && e.reason.message || e.reason)));
+  // output tap: anything connected to a destination is also fed to an analyser
+  const oc = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (d, ...a) { const r = oc.call(this, d, ...a);
+    if (d instanceof AudioDestinationNode && !this.__tap) { this.__tap = 1; const c = this.context;
+      if (!c.__an) { c.__an = c.createAnalyser(); c.__an.fftSize = 4096; window.__ac = c; meter(c); }
+      oc.call(this, c.__an); }
+    return r; };
+  function meter(c) { const an = c.__an, b = new Float32Array(an.fftSize), sr = c.sampleRate;
+    setInterval(() => { an.getFloatTimeDomainData(b); let s = 0, p = 0; for (let i = 0; i < b.length; i++) { s += b[i] * b[i]; const a = Math.abs(b[i]); if (a > p) p = a; }
+      const rms = Math.sqrt(s / b.length); let f = 0;
+      if (rms > .004) { let best = 0, bl = 0; const lo = Math.floor(sr / 900), hi = Math.floor(sr / 90);   // autocorrelation pitch, 90–900 Hz
+        for (let l = lo; l <= hi; l++) { let r = 0; for (let i = 0; i < 2048; i++) r += b[i] * b[i + l]; if (r > best) { best = r; bl = l; } } f = bl ? sr / bl : 0; }
+      __meter.push([+c.currentTime.toFixed(3), +rms.toFixed(4), +p.toFixed(3), Math.round(f), c.state[0]]); }, 50); }
+  <\/script>`;
+  document.open(); document.write(t.replace("<head>", "<head>" + cap)); document.close();
+});
+</script></body></html>
